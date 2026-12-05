@@ -1,5 +1,6 @@
 from datetime import datetime
 import re
+import shutil
 import sqlite3
 import toml
 
@@ -59,16 +60,12 @@ with sqlite3.connect(config['database']['file']) as conn:
 
     print('\n')
 
-
     finished = False
-
     last_hour = -1
-
     while not finished:
         cursor.execute('SELECT COUNT(*) FROM pages WHERE longitude IS NOT NULL AND human_width IS NULL ORDER BY loaded ASC')
 
         records = cursor.fetchall()
-
         if records is None:
             finished = True
             continue
@@ -107,6 +104,11 @@ with sqlite3.connect(config['database']['file']) as conn:
         last_hour = record_time.hour
 
         print(record_time.strftime('%Y-%m-%d %H:%M:%S'))
+        t = record_time.time()
+        day_percent = (t.hour * 3600 + t.minute * 60 + t.second) / 86400
+        width = shutil.get_terminal_size((80,20)).columns
+        print(f"{'█'*round(day_percent * width)}{'░'*(width - round(day_percent * width))}")
+
         url = f'https://en.wikipedia.org/wiki/{record[0]}'
         print(record[1])
         print(url)
